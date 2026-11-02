@@ -13,4 +13,4 @@
 
 ---
 
-[リポジトリ](https://github.com/YukiOno-1015/ansible-mac) / [docs/](https://github.com/YukiOno-1015/ansible-mac/tree/main/docs)
+[リポジトリ](https://github.com/jqit-yukiono/ansible-mac) / [docs/](https://github.com/jqit-yukiono/ansible-mac/tree/main/docs)

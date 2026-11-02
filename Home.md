@@ -2,7 +2,7 @@
 
 # ドキュメント
 
-ansible-mac の要件・設計・運用をまとめたドキュメントです。リポジトリの入口は [README](https://github.com/YukiOno-1015/ansible-mac/blob/main/README.md) です。
+ansible-mac の要件・設計・運用をまとめたドキュメントです。リポジトリの入口は [README](https://github.com/jqit-yukiono/ansible-mac/blob/main/README.md) です。
 
 ## 文書一覧
 
@@ -21,7 +21,7 @@ ansible-mac の要件・設計・運用をまとめたドキュメントです�
 
 | やりたいこと | 読む文書 |
 | --- | --- |
-| 初めて使う | [README](https://github.com/YukiOno-1015/ansible-mac/blob/main/README.md) → [operations.md](operations) の 1・2 章 |
+| 初めて使う | [README](https://github.com/jqit-yukiono/ansible-mac/blob/main/README.md) → [operations.md](operations) の 1・2 章 |
 | 仕組みを理解する | [basic-design.md](basic-design) → [detailed-design.md](detailed-design) |
 | 何が入るかを知る | [catalog.md](catalog) |
 | 目的やスコープを確認する | [requirements.md](requirements) |
@@ -76,7 +76,7 @@ flowchart LR
 
 | 変更 | 更新する文書 |
 | --- | --- |
-| パッケージ・アプリの追加削除 | [catalog.md](catalog) の件数サマリと一覧。プロファイルの差が変わるときは [README](https://github.com/YukiOno-1015/ansible-mac/blob/main/README.md) と [basic-design.md](basic-design) の 4.4 |
+| パッケージ・アプリの追加削除 | [catalog.md](catalog) の件数サマリと一覧。プロファイルの差が変わるときは [README](https://github.com/jqit-yukiono/ansible-mac/blob/main/README.md) と [basic-design.md](basic-design) の 4.4 |
 | role の追加・タスクの変更 | [detailed-design.md](detailed-design)（該当 role）、[basic-design.md](basic-design) の 3.2（順序・タグ）、[testing.md](testing)（TC） |
 | 変数の追加・変更 | [detailed-design.md](detailed-design) の 3 章 |
 | 要件・スコープの変更 | [requirements.md](requirements)、対応する [testing.md](testing) の TC |
