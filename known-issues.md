@@ -235,11 +235,11 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 状態 | open |
-| 種別 | bug / suspected |
+| 状態 | fixing |
+| 種別 | bug / confirmed |
 | 起きること | コードに指摘がなくても VERDICT が REQUEST_CHANGES になり、自動マージされない |
-| 直し方の案 | Jenkins（jenkins-cli の ansible-mac-pr-review）のビルドログで原因を確認する。 Jenkins 側の環境の問題という見立ては未確認 |
-| 根拠 | PR #24 と #25 のレビューコメントで opengrep (yaml, bash) が FAIL（2026-11-29）。#25 の差分は版数の 1 行 / 2026-11-29 に、固定された版のルール（f1d2b56）と opengrep 1.26.0 で #24 のブランチを手元で検査すると指摘 0 件 |
+| 直し方の案 | jenkins-cli の PR 377（2026-11-30 にマージ）で、そのビルドの verify ディレクトリを検査対象から外した。 次のレビューで PASS になることを確認したら fixed にする |
+| 根拠 | PR #24 と #25 のレビューコメントで opengrep (yaml, bash) が FAIL（2026-11-29）。#25 の差分は版数の 1 行 / ansible-mac-pr-review #20 のログで、Jenkins が workspace に書き出した verify_20/OPENGREP_SCAN.sh の 引用符なしの変数がルールに一致していた |
 | 構成要素 | CMP-016 |
 
 
