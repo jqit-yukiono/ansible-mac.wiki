@@ -7,22 +7,11 @@
 | 重大度 | 件数 |
 | --- | --- |
 | critical | 0 |
-| high | 7 |
-| medium | 16 |
+| high | 6 |
+| medium | 15 |
 | low | 12 |
 
 ## high
-
-### ISS-002 自動マージ後に main の CI と Wiki 同期が動かない
-
-| 項目 | 内容 |
-| --- | --- |
-| 状態 | open |
-| 種別 | bug / confirmed |
-| 起きること | main が検査されず、Wiki が docs/ と食い違う。失敗にならないので気づけない |
-| 直し方の案 | RELEASE_PAT を直す（ISS-001）。GITHUB_TOKEN へ切り替わった場合に失敗させるか、マージ後に同期を起動する。 原因が GITHUB_TOKEN への切り替えであることは推定 |
-| 根拠 | PR #23 のマージ者は github-actions[bot]。commit 3a9da4b に CI と Sync docs to Wiki の run がない / 公開 Wiki の catalog は、PR #23 の前の件数のまま（2026-11-29 に確認） / .github/workflows/copilot-review-handler.yml:160 |
-| 構成要素 | CMP-016, CMP-017 |
 
 ### ISS-003 main への反映の統制
 
@@ -231,17 +220,6 @@
 
 状態: open。詳細は非公開です。
 
-### ISS-037 PR の自動レビューで opengrep が失敗し、差し戻しになる
-
-| 項目 | 内容 |
-| --- | --- |
-| 状態 | fixing |
-| 種別 | bug / confirmed |
-| 起きること | コードに指摘がなくても VERDICT が REQUEST_CHANGES になり、自動マージされない |
-| 直し方の案 | jenkins-cli の PR 377（2026-11-30 にマージ）で、そのビルドの verify ディレクトリを検査対象から外した。 次のレビューで PASS になることを確認したら fixed にする |
-| 根拠 | PR #24 と #25 のレビューコメントで opengrep (yaml, bash) が FAIL（2026-11-29）。#25 の差分は版数の 1 行 / ansible-mac-pr-review #20 のログで、Jenkins が workspace に書き出した verify_20/OPENGREP_SCAN.sh の 引用符なしの変数がルールに一致していた |
-| 構成要素 | CMP-016 |
-
 
 ## low
 
@@ -364,4 +342,6 @@
 | ID | 題名 | 重大度 | 状態 |
 | --- | --- | --- | --- |
 | ISS-001 | 版数の追従が止まっている（RELEASE_PAT が空） | high | fixed |
+| ISS-002 | 自動マージ後に main の CI と Wiki 同期が動かない | high | fixed |
 | ISS-012 | cask の導入失敗が、結果に残らず流れる | medium | accepted |
+| ISS-037 | PR の自動レビューで opengrep が失敗し、差し戻しになる | medium | fixed |
