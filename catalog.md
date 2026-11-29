@@ -1,4 +1,4 @@
-<!-- mirrored-from-docs: generated from docs/ by scripts/sync-wiki.sh. Edit docs/ in the repository, not this page. -->
+<!-- mirrored-from-docs: generated from docs/ by scripts/sync_wiki.py. Edit docs/ in the repository, not this page. -->
 
 # 導入対象カタログ
 
@@ -6,7 +6,10 @@ ansible-mac が導入・管理する対象の一覧です。
 
 | 項目 | 内容 |
 | --- | --- |
-| 最終更新 | 2026-10-24（`main` @ `a5e36ad` 時点） |
+| 文書 ID | DOC-004 |
+| 対象 | `group_vars/all.yml` `vars` `roles/mcp/defaults/main.yml` `roles/macos/defaults/main.yml` |
+| 確認日 | 2026-11-29 |
+| 確認した版 | `3a9da4b` |
 | 正本 | 各 YAML（`group_vars/all.yml` / `vars/dev.yml` / `vars/personal.yml` / `roles/*/defaults/main.yml`） |
 
 > **この文書は YAML の写しです。** 値が食い違う場合は YAML が正です。件数は
@@ -18,7 +21,7 @@ ansible-mac が導入・管理する対象の一覧です。
 | 種別 | 共通のみ（プロファイル未指定） | `dev` | `personal` |
 | --- | --- | --- | --- |
 | Homebrew formula | 21 | 38（共通 21 + 追加 17） | 21（追加なし） |
-| Homebrew cask | 24 | 28（共通 24 + 追加 4） | 27（共通 24 + 追加 3） |
+| Homebrew cask | 25 | 29（共通 25 + 追加 4） | 27（共通 25 + 追加 2） |
 | Mac App Store アプリ | 4 | 8（共通 4 + 追加 4） | 6（共通 4 + 追加 2） |
 | Xcode 依存 formula | 0 | 1 | 0 |
 | Pleiades の取得 | しない | する | しない |
@@ -115,7 +118,7 @@ ansible-mac が導入・管理する対象の一覧です。
 登録パスは `<brew --prefix>/opt/<formula>/libexec/openjdk.jdk/Contents/Home` です。
 シェルで `jenv` を有効化する設定は dotfiles 側にあります。
 
-### 1.6 cask（共通 24）
+### 1.6 cask（共通 25）
 
 `homebrew_casks_common` です。
 
@@ -130,6 +133,7 @@ ansible-mac が導入・管理する対象の一覧です。
 | | `microsoft-outlook` / `microsoft-onenote` / `microsoft-teams` | メール / ノート / 会議 |
 | | `onedrive` | クラウドストレージ |
 | コミュニケーション | `discord` / `slack` | チャット |
+| | `thunderbird` | メールクライアント |
 | AI アシスタント | `claude` | Claude デスクトップ（GUI） |
 | | `claude-code` | Claude Code（CLI）。`mcp` role が `claude` コマンドを使う |
 | | `chatgpt` | ChatGPT デスクトップ（GUI） |
@@ -146,8 +150,7 @@ ansible-mac が導入・管理する対象の一覧です。
 | | `docker-desktop` | Docker Desktop |
 | | `postman` | API クライアント |
 | | `sourcetree` | Git GUI クライアント |
-| `personal`（3） | `thunderbird` | メールクライアント |
-| | `webex` | ビデオ会議 |
+| `personal`（2） | `webex` | ビデオ会議 |
 | | `webex-meetings` | ビデオ会議 |
 
 pkg ベースの cask（Microsoft Office、`docker-desktop`、`webex-meetings` など）は、インストール中に
@@ -210,7 +213,7 @@ pkg ベースの cask（Microsoft Office、`docker-desktop`、`webex-meetings` �
 | `linksee` | stdio | `npx -y linksee-memory` | Node.js |
 
 `~/.secrets.env` は dotfiles リポジトリの `--restore-secrets`（Vault から復元）が配置します。
-`personal` プロファイルだけが自動で `--restore-secrets` を付けます（[known-issues.md](known-issues) の KI-08、KI-09 を参照）。
+`personal` プロファイルだけが自動で `--restore-secrets` を付けます（[issues.yaml](known-issues) の ISS-018、ISS-019 を参照）。
 
 ## 6. 管理対象の設定
 

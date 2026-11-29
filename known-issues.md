@@ -1,162 +1,367 @@
-<!-- mirrored-from-docs: generated from docs/ by scripts/sync-wiki.sh. Edit docs/ in the repository, not this page. -->
+<!-- mirrored-from-docs: generated from docs/ by scripts/sync_wiki.py. Edit docs/ in the repository, not this page. -->
 
-# 既知の課題と改善候補
+# 既知の課題
+
+重大度ごとの未対応（open / fixing）の件数です。
+
+| 重大度 | 件数 |
+| --- | --- |
+| critical | 0 |
+| high | 7 |
+| medium | 16 |
+| low | 12 |
+
+## high
+
+### ISS-002 自動マージ後に main の CI と Wiki 同期が動かない
 
 | 項目 | 内容 |
 | --- | --- |
-| 最終更新 | 2026-10-24（`main` @ `666591a` 時点） |
-| 確認環境 | ansible-core 2.21.5、community.general 12.6.1、macOS（検証に使った 1 台の Mac） |
-| 扱い | ドキュメント作成時の調査で確認した事項です。**コードは変更していません**。直したら、該当の項目を削除してください |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | main が検査されず、Wiki が docs/ と食い違う。失敗にならないので気づけない |
+| 直し方の案 | RELEASE_PAT を直す（ISS-001）。GITHUB_TOKEN へ切り替わった場合に失敗させるか、マージ後に同期を起動する。 原因が GITHUB_TOKEN への切り替えであることは推定 |
+| 根拠 | PR #23 のマージ者は github-actions[bot]。commit 3a9da4b に CI と Sync docs to Wiki の run がない / 公開 Wiki の catalog は、PR #23 の前の件数のまま（2026-11-29 に確認） / .github/workflows/copilot-review-handler.yml:160 |
+| 構成要素 | CMP-016, CMP-017 |
 
-重要度の基準は次のとおりです。
+### ISS-003 main への反映の統制
 
-- **高**: 実行が止まる、または意図した動作をしない
-- **中**: 動くが、誤解や見落としにつながる
-- **低**: 影響が小さい、または将来の問題
+状態: open。詳細は非公開です。
 
-## 一覧
-
-| ID | 重要度 | 概要 |
-| --- | --- | --- |
-| [KI-02](#ki-02-ドライランが完走しない) | 高 | ドライラン（`make check-*`）が完走しない |
-| [KI-03](#ki-03-部分実行ターゲットがプロファイルを引き継がない) | 高 | 部分実行ターゲットがプロファイルを引き継がない |
-| [KI-14](#ki-14-dock-の-tilesize-が-float-だと-macos-role-が失敗する) | 高 | Dock の `tilesize` が float だと `macos` role が失敗する |
-| [KI-04](#ki-04-make-xcode-が何もしないmake-mcp-がない) | 中 | `make xcode` が何もしない / `make mcp` がない |
-| [KI-06](#ki-06-mas-get-が常に-changed-になりsudo-要求を握りつぶす) | 中 | `mas get` が常に changed になり、sudo 要求を握りつぶす |
-| [KI-07](#ki-07-gitconfig-が二重管理になっている) | 中 | `~/.gitconfig` が二重管理になっている |
-| [KI-08](#ki-08-dev-では-secretsenv-が自動配置されない) | 中 | `dev` では `~/.secrets.env` が自動配置されない |
-| [KI-09](#ki-09-github-mcp-は-docker-前提だが-personal-に-docker-がない) | 中 | `github` MCP は Docker 前提だが `personal` に Docker がない |
-| [KI-10](#ki-10-askpass-の一時ディレクトリが中断時に残る) | 中 | askpass の一時ディレクトリが中断時に残る |
-| [KI-11](#ki-11-homebrew_upgrade_all-は未使用) | 低 | `homebrew_upgrade_all` は未使用 |
-| [KI-12](#ki-12-homebrew-の存在判定が-apple-silicon-固定) | 低 | Homebrew の存在判定が Apple Silicon 固定 |
-| [KI-13](#ki-13-ダウンロードの完全性を検証しない) | 低 | ダウンロードの完全性を検証しない |
-
-## KI-02 ドライランが完走しない
-
-`make check-dev` / `make check-personal`（`--check`）は、現状では検証手段として使えません。
-2026-10-24 に、実際の role を使って次を確認しました。
-
-| # | 事象 | 原因 |
-| --- | --- | --- |
-| 1 | パスワードを入力すると `Write sudo password file and askpass helper` が `object of type 'dict' has no attribute 'path'` で失敗する | check モードでは `tempfile` がスキップされ、`homebrew_cask_askpass.path` が未定義になる |
-| 2 | パスワードを空にすると `Manage internal *.sk4869.info entries in /etc/hosts` が `sudo: a password is required` で失敗する | `become: true` のタスクは check モードでも昇格が必要で、パスワードがない |
-| 3 | `Install Homebrew packages` などが常に `changed` になり、差分が分からない | `update_homebrew: true` のとき、`homebrew` モジュールは check モードで `Homebrew would be updated.` を返して終了し、パッケージの状態を調べない |
-| 4 | ホスト名・jenv・MCP・dotfiles・MAS の差分が見えない | `command` / `shell` は check モードでスキップされる（`mas` は明示的にスキップ） |
+### ISS-004 サードパーティ tap の formula が、信頼設定なしでは読み込めない
 
 | 項目 | 内容 |
 | --- | --- |
-| 影響 | 変更を実機に適用する前の確認ができない |
-| 回避 | 対象を絞った `--check` は使える（例: `ansible-playbook site.yml --check --tags git -e @vars/dev.yml`）。cask の導入状況は `Install Homebrew casks` の結果で分かる |
-| 対応案 | askpass 系タスクに `when: not ansible_check_mode` を付ける。読み取り専用の `command` に `check_mode: false` を付ける。`update_homebrew` を check モードで外す。`/etc/hosts` の昇格をどう扱うか決める |
+| 状態 | open |
+| 種別 | bug / suspected |
+| 起きること | 新しい Mac では formula の導入タスクが失敗し、以降の role が実行されない可能性がある（playbook では未再現） |
+| 直し方の案 | 必要な formula を brew trust で信頼するタスクを追加するか、packer の導入方法を見直す。新しい環境で再現を確認する |
+| 根拠 | vars/dev.yml:19 の packer は homebrew/core になく hashicorp/tap に解決される / この Mac（Homebrew 7.0.17）で brew info --formula packer が Refusing to load formula ... from untrusted tap / roles/homebrew/tasks/main.yml:19 は一覧をまとめて導入する。tap を信頼する処理はリポジトリにない |
+| 構成要素 | CMP-004, CMP-003 |
 
-## KI-03 部分実行ターゲットがプロファイルを引き継がない
-
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | `make homebrew` / `mas` / `pleiades` / `filezilla` / `macos` / `git` / `dotfiles` は `-e @vars/<profile>.yml` を渡さない |
-| 影響 | **`make macos` を実行すると、用途名（`DEV` / `OA`）が消えてホスト名が変わる**<br/>`make pleiades` は `pleiades_enabled: false` のため何もしない<br/>`make homebrew` / `make mas` は共通セットだけを導入する<br/>`make dotfiles` は `personal` でも `--restore-secrets` を付けない |
-| 回避 | プロファイルを付けて直接実行する<br/>`ansible-playbook site.yml --tags macos -e @vars/dev.yml` |
-| 対応案 | `make macos PROFILE=dev` のように `PROFILE` 変数を受け取り、`-e @vars/$(PROFILE).yml` を付ける |
-| 参考 | [detailed-design.md](detailed-design) の 1.3 |
-
-## KI-14 Dock の `tilesize` が float だと `macos` role が失敗する
+### ISS-005 Dock の tilesize が float だと macos role が失敗する
 
 | 項目 | 内容 |
 | --- | --- |
-| 事象 | `Set Dock icon size` が `Type mismatch. Type in defaults: float` で失敗する |
-| 確認 | 2026-10-24、検証に使った Mac で `--check` を実行して確認。この Mac の `defaults read-type com.apple.dock tilesize` は `float` |
-| 原因 | `osx_defaults` は、指定した型（`type: int`）と既存値の型が違うと失敗する（`check_type` の既定は `true`）。Dock が `tilesize` を float で保存している環境で起きる |
-| 影響 | play が停止し、`macos` role の残り（スクリーンショット、ホスト名、`/etc/hosts`）と、後続の `git` / `dotfiles` / `mcp` が実行されない。check モードでも実行時でも同じ |
-| 回避 | `defaults delete com.apple.dock tilesize` を実行してから再実行する（Dock のサイズが既定に戻る） |
-| 対応案 | `type: float` にする。既存値が int の環境では逆に不一致になるため、`check_type: false` も選択肢。要検証 |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | play が停止し、macos role の残り（ホスト名、/etc/hosts など）と後続の git / dotfiles / mcp が実行されない |
+| 直し方の案 | type: float にするか check_type: false を指定する。int で保存された環境でも確認する |
+| 根拠 | roles/macos/tasks/main.yml:44 / この Mac の defaults read-type com.apple.dock tilesize は float（2026-11-29）。2026-10-24 の --check で失敗を確認 |
+| 構成要素 | CMP-009 |
+| 旧 ID | KI-14 |
 
-## KI-04 `make xcode` が何もしない／`make mcp` がない
-
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | `make xcode` は何も実行せずに成功する（`make: Nothing to be done for 'xcode'.`）。`make mcp` は `No rule to make target` になる |
-| 原因 | コミット `07da4e8` で `xcode:` のレシピが削除されたが、`.PHONY`、`help`、README の記載が残った。`mcp` role は後から追加され、ターゲットが作られていない |
-| 回避 | `ansible-playbook site.yml --tags xcode -e @vars/dev.yml`<br/>`ansible-playbook site.yml --tags mcp` |
-| 対応案 | ターゲットを復活させる、または記載を削除する |
-
-## KI-06 `mas get` が常に changed になり、sudo 要求を握りつぶす
+### ISS-006 部分実行のターゲットがプロファイルを引き継がない
 
 | 項目 | 内容 |
 | --- | --- |
-| 事象 | `changed_when: rc == 0` のため、取得済みでも常に changed と表示される。`failed_when` が `sudo: a password is required` を失敗扱いから除外するため、取得できていなくても成功になる |
-| 影響 | 冪等性の確認が難しい。失敗を見落とす |
-| 回避 | 実行後に `mas list` で導入状況を確認する |
-| 対応案 | `mas list` の結果から未導入のものだけ `mas get` する |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | make macos で用途名（DEV / OA）が消えてホスト名が変わる。make pleiades は何もしない。 make homebrew / mas は共通セットだけ。make dotfiles は personal でも秘密情報を復元しない |
+| 直し方の案 | make のターゲットに PROFILE 変数を受け取り、-e @vars/$(PROFILE).yml を付ける |
+| 根拠 | Makefile:94 / Makefile:109 / group_vars/all.yml:141 |
+| 構成要素 | CMP-001 |
+| 旧 ID | KI-03 |
 
-## KI-07 `~/.gitconfig` が二重管理になっている
-
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | `git` role は `git config --global` で `user.name` / `user.email` / `init.defaultBranch` / `core.editor` を設定する。一方、dotfiles の `home/.gitconfig` も同じキーを持ち、`dotfiles` role（`git` の後）が `~/.gitconfig` をそのファイルへのシンボリックリンクにする |
-| 影響 | 展開後の実効値は dotfiles 側の内容で決まる。値が食い違うと、どちらが効くか分かりにくい |
-| 対応案 | どちらかに一本化する（例: ユーザー情報を `group_vars/all.yml` だけに置き、dotfiles 側から外す） |
-
-## KI-08 `dev` では `~/.secrets.env` が自動配置されない
+### ISS-007 ドライラン（make check-*）が完走しない
 
 | 項目 | 内容 |
 | --- | --- |
-| 事象 | `vars/dev.yml` は `dotfiles_install_command` を上書きしないため、`./install.sh` だけが走り、Vault からの復元がない。`personal` は `--restore-secrets` を付ける。一方 `mcp` role は全プロファイルで走り、`github` / `backlog` / `qiita` / `n8n-mcp` が `~/.secrets.env` を読み込む |
-| 影響 | 新しい `dev` の Mac では、これらの MCP サーバが認証情報なしで起動する |
-| 回避 | Vault にログインしたあと `cd ~/dotfiles && ./install.sh --restore-secrets` を手動で実行する |
-| 対応案 | `dev` でも `--restore-secrets` を付ける。意図した運用なら、手順として [operations.md](operations) に残す |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | 実機に適用する前の確認ができない |
+| 直し方の案 | askpass のタスクに when: not ansible_check_mode を付ける。読み取りの command に check_mode: false を付ける。 update_homebrew を check モードで外す |
+| 根拠 | roles/homebrew/tasks/main.yml:57（check モードでは tempfile の path が未定義。2026-10-24 に確認） / roles/macos/tasks/main.yml の /etc/hosts タスクは check モードでも昇格が必要（2026-10-24 に確認） |
+| 構成要素 | CMP-004, CMP-009, CMP-001 |
+| 旧 ID | KI-02 |
 
-## KI-09 `github` MCP は Docker 前提だが `personal` に Docker がない
+### ISS-008 MCP サーバの実行時の秘密情報の扱い
 
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | `github` MCP は `docker run ... ghcr.io/github/github-mcp-server` で起動する。`docker` / `docker-desktop` は `dev` 専用の cask |
-| 影響 | `personal` では登録されても起動できない |
-| 回避 | `personal` で使うなら Docker を別途導入する |
-| 対応案 | `mcp_servers` をプロファイル別にする。または Docker を共通セットへ移す |
+状態: open。詳細は非公開です。
 
-## KI-10 askpass の一時ディレクトリが中断時に残る
 
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | 作業ディレクトリの削除（`Remove askpass work directory`）は通常のタスクで、`block` / `always` ではない。実行を中断（Ctrl-C）するなどして play が止まると、パスワードを平文で含む `secret`（0600）が、ディレクトリ（0700）ごと残る |
-| 影響 | 平文のパスワードが一時領域に残る（所有ユーザーだけが読める） |
-| 回避 | 中断した後は、存在を確認して削除する<br/>`ls -d "${TMPDIR%/}"/ansible.*askpass`（内容を確認してから `rm -rf`） |
-| 対応案 | `block` / `always` で確実に削除する |
+## medium
 
-## KI-11 `homebrew_upgrade_all` は未使用
+### ISS-009 無効化された cask（qview）を導入対象にしている
 
 | 項目 | 内容 |
 | --- | --- |
-| 事象 | `roles/homebrew/defaults/main.yml` で定義されているが、どのタスクも参照しない。以前の README にも説明があった |
-| 影響 | `true` にしても何も起きない。`update_homebrew: true` は Homebrew 本体の更新で、導入済みパッケージのアップグレードではない |
-| 対応案 | 変数を削除する。または `homebrew` モジュールの `upgrade_all` に渡す |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | 新しい Mac では導入できない。失敗は無視されるため気づきにくい（ISS-012） |
+| 直し方の案 | 一覧から外すか、代わりのアプリにする |
+| 根拠 | group_vars/all.yml:61 / brew info --json=v2 --cask qview が disabled（理由 fails_gatekeeper_check、2026-09-01） |
+| 構成要素 | CMP-003 |
 
-## KI-12 Homebrew の存在判定が Apple Silicon 固定
-
-| 項目 | 内容 |
-| --- | --- |
-| 事象 | `homebrew` role は `/opt/homebrew/bin/brew` の有無で導入済みかを判定する |
-| 影響 | Intel Mac（`/usr/local/bin/brew`）では毎回インストーラが走る。実際には `make init` が先に導入するため、影響は小さい |
-| 対応案 | 両方のパスを調べる |
-
-## KI-13 ダウンロードの完全性を検証しない
+### ISS-010 登録済みの MCP サーバは、定義を変えても更新されない
 
 | 項目 | 内容 |
 | --- | --- |
-| 事象 | `pleiades` / `filezilla` role の取得は `creates` だけで判定する。`curl --output` が途中で中断すると部分ファイルが残り、以降は取得がスキップされる |
-| 影響 | 壊れた DMG / アーカイブが残る |
-| 回避 | 該当ファイルを `~/Downloads` から削除して再実行する |
-| 対応案 | 一時ファイルに取得してから移動する。またはチェックサムで検証する |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | 修正（PR #6、#7 など）が、登録済みの Mac に反映されない |
+| 直し方の案 | 登録内容を比較し、違うときは remove してから add する |
+| 根拠 | roles/mcp/tasks/main.yml:48（未登録のときだけ追加） / この Mac の qiita の起動引数が roles/mcp/defaults/main.yml と異なる（2026-11-29） |
+| 構成要素 | CMP-012 |
 
-## 改善候補
-
-不具合ではないが、手を入れる価値のある項目です。
+### ISS-011 Homebrew の外で入れたアプリがあり、定義と管理状態が一致しない
 
 | 項目 | 内容 |
 | --- | --- |
-| GitHub Actions のバージョン | CI のログに「`actions/checkout@v4`・`actions/setup-go@v5`・`actions/setup-python@v5` は Node.js 20 を対象としており非推奨」という警告が出ている。更新する |
-| CI で使うツールの固定 | `shfmt` は `@latest`、`ansible` / `ansible-lint` / `yamllint` は版指定なし、`shellcheck` は `ubuntu-latest` に入っている版に従う（`markdownlint-cli2` は 0.18.1 に固定済み）。更新で CI が突然赤くなりうる。実際に Python の `3.x` が 3.15 に解決され、CI が落ちた |
-| `RELEASE_PAT` の権限 | ワークフローの前提は `repo` スコープの PAT。必要最小限の権限（このリポジトリに限定した PAT など）を検討する |
-| 版数追従の失敗の検知 | Jenkins は dispatch が GitHub に受理された時点で成功と見なし、受信側（Actions）の失敗を知らない。`RELEASE_PAT` の未登録で 4 回続けて失敗していた（2026-07-15 から 10-16）が、失敗しても Jenkins からは分からなかった。PAT が失効しても同じことが起きる。Actions の失敗通知の確認や、PAT の期限の記録を検討する |
-| MCP パッケージの固定 | `playwright` と `chrome-devtools` は `@latest`、他も版を固定していない |
-| `Makefile` の `.PHONY` | `check-dev` / `check-personal` / `ensure-not-root` が含まれず、存在しない `check` が含まれている |
+| 状態 | open |
+| 種別 | drift / suspected |
+| 起きること | 次の実行で cask の導入が失敗し、無視される可能性がある。更新を Homebrew で管理できない（実行しての確認は未実施） |
+| 直し方の案 | brew install --cask --adopt で取り込むか、扱いを決めて手順に書く |
+| 根拠 | この Mac では chatgpt / claude / thunderbird の .app があるが、cask としては未導入（2026-11-29） / roles/homebrew/tasks/main.yml:84（失敗を無視） |
+| 構成要素 | CMP-004 |
+
+### ISS-013 ホスト名の変更に昇格がない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / suspected |
+| 起きること | 名前が違う Mac では scutil --set が権限不足で失敗する可能性がある（変更を伴うため未実行） |
+| 直し方の案 | 名前が未設定の Mac で確認し、必要なら become を付ける |
+| 根拠 | roles/macos/tasks/main.yml の Set Mac host names は become を指定していない |
+| 構成要素 | CMP-009 |
+
+### ISS-014 設定の取り込み後は、dotfiles の更新が失敗する可能性がある
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / suspected |
+| 起きること | 取り込みで ~/dotfiles に未コミットの変更ができると、git モジュールの更新が失敗する可能性がある（未再現） |
+| 直し方の案 | 再現を確認する。取り込み先を分けるか、更新前に未コミットの変更を知らせる |
+| 根拠 | scripts/import-app-settings.sh:22 / roles/dotfiles/tasks/main.yml:7 |
+| 構成要素 | CMP-011, CMP-013 |
+
+### ISS-015 make xcode が何もしない。make mcp がない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | 実行したつもりで何も起きない |
+| 直し方の案 | ターゲットを追加するか、記載を削除する |
+| 根拠 | Makefile:1 / Makefile:31 / make -n xcode / make -n mcp（2026-10-24） |
+| 構成要素 | CMP-001 |
+| 旧 ID | KI-04 |
+
+### ISS-016 mas get が常に changed になり、sudo 要求の失敗を見逃す
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | 冪等性を確認できず、取得できていなくても成功になる |
+| 直し方の案 | mas list の結果から、未導入のものだけを取得する |
+| 根拠 | roles/mas/tasks/main.yml:6 / roles/mas/tasks/main.yml:9 |
+| 構成要素 | CMP-005 |
+| 旧 ID | KI-06 |
+
+### ISS-017 ~/.gitconfig が二重管理になっている
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | git role の設定と dotfiles の内容のどちらが効くか分かりにくい。git role が dotfiles の作業コピーを書き換える |
+| 直し方の案 | どちらかに一本化する |
+| 根拠 | roles/git/tasks/main.yml:2 / この Mac の ~/.gitconfig は ~/dotfiles/home/.gitconfig へのリンク（2026-11-29） |
+| 構成要素 | CMP-010, CMP-011 |
+| 旧 ID | KI-07 |
+
+### ISS-018 dev では ~/.secrets.env が自動で配置されない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | weakness / confirmed |
+| 起きること | 新しい dev の Mac では、認証情報が要る MCP サーバが使えない |
+| 直し方の案 | dev でも復元するか、意図した運用として手順に固定する |
+| 根拠 | vars/dev.yml:1（dotfiles_install_command を上書きしない） / vars/personal.yml:7 |
+| 構成要素 | CMP-011, CMP-012 |
+| 旧 ID | KI-08 |
+
+### ISS-019 github MCP は Docker 前提だが personal に Docker がない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | personal では登録されても起動できない |
+| 直し方の案 | mcp_servers をプロファイル別にするか、Docker を共通にする |
+| 根拠 | roles/mcp/defaults/main.yml:26 / vars/dev.yml:45 |
+| 構成要素 | CMP-012, CMP-003 |
+| 旧 ID | KI-09 |
+
+### ISS-020 一時ファイルの後始末
+
+状態: open。詳細は非公開です。
+
+### ISS-021 外部から受け取る値の扱い
+
+状態: open。詳細は非公開です。
+
+### ISS-022 自動化の失敗を検知する仕組みがない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | missing / confirmed |
+| 起きること | 追従の停止や Wiki の遅れ（ISS-001、ISS-002）が続く |
+| 直し方の案 | 失敗の通知と、定期的な版数・Wiki の差分確認（sync_wiki.py --check）を追加する |
+| 根拠 | 版数追従の失敗（2026-07-15 から 10-16 の 4 回、2026-11-14 と 11-16）が放置されていた / .github/workflows/ にスケジュール実行の確認はない |
+| 構成要素 | CMP-015, CMP-017 |
+
+### ISS-023 実機への適用が自動で検証されない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | missing / confirmed |
+| 起きること | macOS 固有の失敗（ISS-004、ISS-005、ISS-009）がマージ後まで分からない |
+| 直し方の案 | macOS ランナーで、プロファイルごとの一覧の存在確認と一部の role の実行を追加する |
+| 根拠 | .github/workflows/ci.yml:13（ubuntu-latest。構文チェックはプロファイルなし） |
+| 構成要素 | CMP-014 |
+
+### ISS-033 外部から取得するコードの版の管理
+
+状態: open。詳細は非公開です。
+
+### ISS-037 PR の自動レビューで opengrep が失敗し、差し戻しになる
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / suspected |
+| 起きること | コードに指摘がなくても VERDICT が REQUEST_CHANGES になり、自動マージされない |
+| 直し方の案 | Jenkins（jenkins-cli の ansible-mac-pr-review）のビルドログで原因を確認する。 Jenkins 側の環境の問題という見立ては未確認 |
+| 根拠 | PR #24 と #25 のレビューコメントで opengrep (yaml, bash) が FAIL（2026-11-29）。#25 の差分は版数の 1 行 / 2026-11-29 に、固定された版のルール（f1d2b56）と opengrep 1.26.0 で #24 のブランチを手元で検査すると指摘 0 件 |
+| 構成要素 | CMP-016 |
+
+
+## low
+
+### ISS-024 homebrew_upgrade_all は未使用
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | true にしても何も起きない |
+| 直し方の案 | 削除するか、homebrew モジュールの upgrade_all に渡す |
+| 根拠 | roles/homebrew/defaults/main.yml:5 |
+| 構成要素 | CMP-004 |
+| 旧 ID | KI-11 |
+
+### ISS-025 Homebrew の存在判定が Apple Silicon 固定
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | weakness / confirmed |
+| 起きること | Intel Mac では毎回インストーラが走る |
+| 直し方の案 | 両方のパスを調べる |
+| 根拠 | roles/homebrew/tasks/main.yml:4 |
+| 構成要素 | CMP-004 |
+| 旧 ID | KI-12 |
+
+### ISS-026 取得物の検証
+
+状態: open。詳細は非公開です。
+
+### ISS-027 CI で使うツールと collection の版が固定されていない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | weakness / confirmed |
+| 起きること | 変更していなくても CI が失敗しうる。実際に Python の版の解決で失敗した（PR #16） |
+| 直し方の案 | 版を固定し、更新は PR で行う |
+| 根拠 | .github/workflows/ci.yml:32 / .github/workflows/ci.yml:35 / requirements.yml:3 |
+| 構成要素 | CMP-014, CMP-002 |
+
+### ISS-028 GitHub Actions の一部が非推奨の Node.js 20 を対象にしている
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | weakness / confirmed |
+| 起きること | ランナー側の対応終了で CI が失敗しうる |
+| 直し方の案 | actions の版を上げる |
+| 根拠 | run 42111531947 の Node.js 20 is deprecated の警告 / .github/workflows/ci.yml:17 |
+| 構成要素 | CMP-014 |
+
+### ISS-029 非推奨の OpenJDK を導入対象にしている
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | weakness / confirmed |
+| 起きること | 将来、導入に失敗する |
+| 直し方の案 | 必要な版を確認して、不要な版を外す |
+| 根拠 | group_vars/all.yml:129 / brew info で openjdk@8 と openjdk@11 が deprecated（unmaintained） |
+| 構成要素 | CMP-003 |
+
+### ISS-030 docker の cask が改名され、docker-desktop と重複している
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | 同じアプリを 2 回指定している。件数が実際より 1 多い |
+| 直し方の案 | docker を外す。CLI が必要なら formula にする |
+| 根拠 | vars/dev.yml:45 / brew info --cask docker は docker-desktop に解決される |
+| 構成要素 | CMP-003 |
+
+### ISS-031 Makefile の .PHONY が実際のターゲットと一致しない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | 同名のファイルがあると、ターゲットが実行されない |
+| 直し方の案 | .PHONY を実際のターゲットに合わせる |
+| 根拠 | Makefile:1 |
+| 構成要素 | CMP-001 |
+
+### ISS-032 リポジトリのセキュリティ設定
+
+状態: open。詳細は非公開です。
+
+### ISS-034 設定の取り込み対象の範囲
+
+状態: open。詳細は非公開です。
+
+### ISS-035 この Mac の状態が定義と一致していない
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | drift / confirmed |
+| 起きること | 定義を信じて状態を判断できない。ほかの Mac の状態は未確認 |
+| 直し方の案 | ISS-005 などを直してから適用し、残る差分を確認する |
+| 根拠 | Dock の autohide が false（定義は true、roles/macos/defaults/main.yml:7） / 定義にある App Store アプリ 2 件と、一部の cask が mas list / brew list にない（2026-11-29） |
+| 構成要素 | CMP-009, CMP-004, CMP-005 |
+
+### ISS-036 レビューが差し戻しのとき、自動マージの予約解除が失敗する
+
+| 項目 | 内容 |
+| --- | --- |
+| 状態 | open |
+| 種別 | bug / confirmed |
+| 起きること | ドラフトの PR では予約の解除がエラーになり、本当の失敗と区別できない。 request-human のラベルとコメントは付く |
+| 直し方の案 | ドラフトの PR では解除を飛ばすか、予約の有無を確かめてから解除する |
+| 根拠 | .github/workflows/copilot-review-handler.yml:309 / ドラフトの PR #24 で、request-human（run 46267487449）と cancel-auto-merge（run 46268037315）が Can't disable auto-merge for this pull request で失敗（2026-11-29） / ドラフトでない PR #25 では request-human が成功した（run 46269958990） |
+| 構成要素 | CMP-016 |
+
+
+## 解消した課題と、受け入れた課題
+
+| ID | 題名 | 重大度 | 状態 |
+| --- | --- | --- | --- |
+| ISS-001 | 版数の追従が止まっている（RELEASE_PAT が空） | high | fixed |
+| ISS-012 | cask の導入失敗が、結果に残らず流れる | medium | accepted |
