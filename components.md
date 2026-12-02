@@ -19,6 +19,7 @@ flowchart LR
   CMP011["CMP-011 dotfiles role"]
   CMP012["CMP-012 mcp role"]
   CMP013["CMP-013 アプリ設定の取り込み"]
+  CMP019["CMP-019 thunderbird role"]
   CMP014["CMP-014 CI"]
   CMP015["CMP-015 版数追従ワークフロー"]
   CMP016["CMP-016 PR レビュー後の自動マージ"]
@@ -39,6 +40,7 @@ flowchart LR
   CMP012 --> CMP004
   CMP012 --> CMP011
   CMP013 --> CMP011
+  CMP019 --> CMP011
   CMP015 --> CMP003
   CMP015 --> CMP014
   CMP016 --> CMP014
@@ -60,6 +62,7 @@ flowchart LR
 | CMP-011 | dotfiles role | dotfiles の取得と展開 | roles/dotfiles | CMP-004, CMP-010 | REQ-013, REQ-024 |
 | CMP-012 | mcp role | Claude Code の MCP サーバの登録 | roles/mcp | CMP-004, CMP-011 | REQ-015, REQ-024, REQ-025, REQ-031 |
 | CMP-013 | アプリ設定の取り込み | 現環境のアプリ設定を dotfiles へコピー | scripts/import-app-settings.sh | CMP-011 | REQ-017 |
+| CMP-019 | thunderbird role | Thunderbird の設定（user.js）と、ローカルだけのデータの暗号化アーカイブを、書き出して配る | roles/thunderbird, scripts/thunderbird.py, scripts/test_thunderbird.py | CMP-011 | REQ-025, REQ-034 |
 | CMP-014 | CI | 書式・lint・構文・文書の検査 | .github/workflows/ci.yml, .yamllint, .ansible-lint, .markdownlint-cli2.jsonc |  | REQ-021, REQ-028 |
 | CMP-015 | 版数追従ワークフロー | Jenkins の通知を受けて、版数の更新 PR を作る | .github/workflows/ansible-mac-update-mac-app-version.yml | CMP-003, CMP-014 | REQ-022 |
 | CMP-016 | PR レビュー後の自動マージ | Jenkins のレビュー結果を受けて、マージかラベル付けを行う | .github/workflows/copilot-review-handler.yml | CMP-014 |  |

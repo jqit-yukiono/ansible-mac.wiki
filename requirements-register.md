@@ -27,8 +27,9 @@
 | REQ-021 | functional | 静的検査（書式・lint・構文）を PR と main への push で自動実行する | 必須 | current | CMP-014 | TC-01, TC-02, TC-03, TC-04, TC-27, TC-28 | FR-21 |
 | REQ-022 | functional | Pleiades / FileZilla の新版を検知し、追従 PR を自動作成する | 推奨 | current | CMP-015 | TC-24 | FR-22 |
 | REQ-023 | functional | docs/ を GitHub Wiki へ一方向に反映する（正本は docs/）。PR では生成とリンクの検査だけを行う | 推奨 | current | CMP-017 | TC-26 | FR-23 |
+| REQ-034 | functional | 現環境の Thunderbird の設定（アカウント、カレンダー、連絡先、画面の設定）と、ローカルだけのデータを書き出し、新しい Mac に配れる。起動中でも使える | 推奨 | agreed | CMP-019 | TC-32, TC-33, TC-34 |  |
 | REQ-024 | non-functional | 冪等性: 繰り返し実行しても同じ状態に収束する | 必須 | current | CMP-004, CMP-005, CMP-009, CMP-011, CMP-012 | TC-21 | NFR-01 |
-| REQ-025 | non-functional | 機密保護: パスワード・トークンをリポジトリ・ログ・設定ファイルに平文で残さない | 必須 | current | CMP-002, CMP-004, CMP-012 | TC-25 | NFR-02 |
+| REQ-025 | non-functional | 機密保護: パスワード・トークンをリポジトリ・ログ・設定ファイルに平文で残さない | 必須 | current | CMP-002, CMP-004, CMP-012, CMP-019 | TC-25 | NFR-02 |
 | REQ-026 | non-functional | 権限: root で実行しない。sudo は必要な箇所だけで使う | 必須 | current | CMP-001, CMP-009 | review | NFR-03 |
 | REQ-027 | non-functional | 継続性: 個別の cask の失敗で全体を止めない | 必須 | current | CMP-004 | TC-07 | NFR-04 |
 | REQ-028 | non-functional | 保守性: 値は変数に 1 回だけ書く。lint が通る。既存の流儀に合わせる | 必須 | current | CMP-003, CMP-014 | TC-01, TC-03 | NFR-05 |
