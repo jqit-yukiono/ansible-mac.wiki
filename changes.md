@@ -6,6 +6,8 @@
 
 | ID | 日付 | 種別 | 要約 | PR | 構成要素 | 解消した課題 |
 | --- | --- | --- | --- | --- | --- | --- |
+| CHG-046 | 2026-12-03 | feat | Thunderbird のローカルデータのアーカイブを NAS から読む | [#30](https://github.com/jqit-yukiono/ansible-mac/pull/30) | CMP-003, CMP-018, CMP-019 |  |
+| CHG-045 | 2026-12-03 | docs | PR #27 と #28 を変更の台帳に追加する | [#29](https://github.com/jqit-yukiono/ansible-mac/pull/29) | CMP-018 |  |
 | CHG-044 | 2026-12-03 | feat | Thunderbird の設定を書き出して、新しい Mac に配れるようにする | [#28](https://github.com/jqit-yukiono/ansible-mac/pull/28) | CMP-001, CMP-002, CMP-014, CMP-018, CMP-019 |  |
 | CHG-043 | 2026-11-30 | docs | 確認できた ISS-002 と ISS-037 を解消にする | [#27](https://github.com/jqit-yukiono/ansible-mac/pull/27) | CMP-018 | ISS-002, ISS-037 |
 | CHG-042 | 2026-11-30 | docs | opengrep の失敗の原因と、PR #24 の変更を台帳に反映 | [#26](https://github.com/jqit-yukiono/ansible-mac/pull/26) | CMP-018 |  |
@@ -19,13 +21,13 @@
 | CHG-034 | 2026-11-03 | fix | 移管に合わせてリポジトリ参照とGitユーザー名をjqit-yukionoに変更 | [#15](https://github.com/jqit-yukiono/ansible-mac/pull/15) | CMP-003, CMP-011, CMP-015, CMP-018 |  |
 | CHG-033 | 2026-11-03 | docs | ansible-lint の解消と CI の Python 固定を反映し、KI-05 を main の保護だけにする | [#17](https://github.com/jqit-yukiono/ansible-mac/pull/17) | CMP-018 |  |
 | CHG-032 | 2026-11-03 | fix | ansible-lint の yaml[line-length] 違反 3 件を解消 | [#16](https://github.com/jqit-yukiono/ansible-mac/pull/16) | CMP-012, CMP-014, CMP-015 |  |
-| CHG-031 | 2026-10-24 | docs | RELEASE_PAT の登録で KI-01 が解消したことと、版数追従の確認結果を反映 | [#14](https://github.com/jqit-yukiono/ansible-mac/pull/14) | CMP-018 | KI-01 |
-| CHG-030 | 2026-10-24 | chore | pleiades を 2026-09 (20261016) に更新 | [#13](https://github.com/jqit-yukiono/ansible-mac/pull/13) | CMP-003 |  |
 
 ## それより前の変更
 
 | ID | 日付 | 種別 | 要約 | PR | 構成要素 | 解消した課題 |
 | --- | --- | --- | --- | --- | --- | --- |
+| CHG-031 | 2026-10-24 | docs | RELEASE_PAT の登録で KI-01 が解消したことと、版数追従の確認結果を反映 | [#14](https://github.com/jqit-yukiono/ansible-mac/pull/14) | CMP-018 | KI-01 |
+| CHG-030 | 2026-10-24 | chore | pleiades を 2026-09 (20261016) に更新 | [#13](https://github.com/jqit-yukiono/ansible-mac/pull/13) | CMP-003 |  |
 | CHG-029 | 2026-10-24 | chore | filezilla_version を 3.71.1 に更新 | [#12](https://github.com/jqit-yukiono/ansible-mac/pull/12) | CMP-003 |  |
 | CHG-028 | 2026-10-24 | fix | Wiki 同期で PAT を使わず GITHUB_TOKEN のみにする | [#11](https://github.com/jqit-yukiono/ansible-mac/pull/11) | CMP-017, CMP-018 |  |
 | CHG-027 | 2026-10-24 | docs | Wiki ミラーの検証結果と、未適用の版数追従の状況を反映 | [#10](https://github.com/jqit-yukiono/ansible-mac/pull/10) | CMP-018 |  |
