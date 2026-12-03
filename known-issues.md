@@ -9,7 +9,7 @@
 | critical | 0 |
 | high | 6 |
 | medium | 15 |
-| low | 12 |
+| low | 11 |
 
 ## high
 
@@ -310,10 +310,6 @@
 
 状態: open。詳細は非公開です。
 
-### ISS-034 設定の取り込み対象の範囲
-
-状態: open。詳細は非公開です。
-
 ### ISS-035 この Mac の状態が定義と一致していない
 
 | 項目 | 内容 |
@@ -344,4 +340,5 @@
 | ISS-001 | 版数の追従が止まっている（RELEASE_PAT が空） | high | fixed |
 | ISS-002 | 自動マージ後に main の CI と Wiki 同期が動かない | high | fixed |
 | ISS-012 | cask の導入失敗が、結果に残らず流れる | medium | accepted |
+| ISS-034 | 設定の取り込み対象の範囲 | low | fixed |
 | ISS-037 | PR の自動レビューで opengrep が失敗し、差し戻しになる | medium | fixed |
